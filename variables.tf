@@ -16,14 +16,14 @@ Optional:
     - integration_runtime_name
     - parameters
     - password
-    - password_key_vault_id (alternative to password - read from Key Vault instead)
-    - password_key_vault_secret_name (alternative to password - read from Key Vault instead)
+    - password_key_vault_id (with password_key_vault_secret_name, reads password from Key Vault instead)
+    - password_key_vault_secret_name (with password_key_vault_id, reads password from Key Vault instead)
     - private_key_content_base64
-    - private_key_content_base64_key_vault_id (alternative to private_key_content_base64 - read from Key Vault instead)
-    - private_key_content_base64_key_vault_secret_name (alternative to private_key_content_base64 - read from Key Vault instead)
+    - private_key_content_base64_key_vault_id (with private_key_content_base64_key_vault_secret_name, reads private_key_content_base64 from Key Vault instead)
+    - private_key_content_base64_key_vault_secret_name (with private_key_content_base64_key_vault_id, reads private_key_content_base64 from Key Vault instead)
     - private_key_passphrase
-    - private_key_passphrase_key_vault_id (alternative to private_key_passphrase - read from Key Vault instead)
-    - private_key_passphrase_key_vault_secret_name (alternative to private_key_passphrase - read from Key Vault instead)
+    - private_key_passphrase_key_vault_id (with private_key_passphrase_key_vault_secret_name, reads private_key_passphrase from Key Vault instead)
+    - private_key_passphrase_key_vault_secret_name (with private_key_passphrase_key_vault_id, reads private_key_passphrase from Key Vault instead)
     - private_key_path
     - skip_host_key_validation
     - key_vault_password (block):
@@ -35,6 +35,11 @@ Optional:
     - key_vault_private_key_passphrase (block):
         - linked_service_name (required)
         - secret_name (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -72,6 +77,12 @@ EOT
     key_vault_private_key_passphrase = optional(object({
       linked_service_name = string
       secret_name         = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {

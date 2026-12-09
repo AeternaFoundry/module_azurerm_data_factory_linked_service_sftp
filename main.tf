@@ -57,5 +57,15 @@ resource "azurerm_data_factory_linked_service_sftp" "data_factory_linked_service
       secret_name         = key_vault_private_key_passphrase.value.secret_name
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
