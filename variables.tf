@@ -49,22 +49,22 @@ EOT
     name                                             = string
     port                                             = number
     username                                         = string
-    private_key_passphrase                           = optional(string)
-    private_key_passphrase_key_vault_id              = optional(string)
-    private_key_passphrase_key_vault_secret_name     = optional(string)
-    private_key_content_base64                       = optional(string)
-    private_key_content_base64_key_vault_id          = optional(string)
-    private_key_content_base64_key_vault_secret_name = optional(string)
+    additional_properties                            = optional(map(string))
+    annotations                                      = optional(list(string))
+    description                                      = optional(string)
+    host_key_fingerprint                             = optional(string)
+    integration_runtime_name                         = optional(string)
+    parameters                                       = optional(map(string))
     password                                         = optional(string)
     password_key_vault_id                            = optional(string)
     password_key_vault_secret_name                   = optional(string)
-    parameters                                       = optional(map(string))
-    description                                      = optional(string)
-    host_key_fingerprint                             = optional(string)
+    private_key_content_base64                       = optional(string)
+    private_key_content_base64_key_vault_id          = optional(string)
+    private_key_content_base64_key_vault_secret_name = optional(string)
+    private_key_passphrase                           = optional(string)
+    private_key_passphrase_key_vault_id              = optional(string)
+    private_key_passphrase_key_vault_secret_name     = optional(string)
     private_key_path                                 = optional(string)
-    annotations                                      = optional(list(string))
-    additional_properties                            = optional(map(string))
-    integration_runtime_name                         = optional(string)
     skip_host_key_validation                         = optional(bool)
     key_vault_password = optional(list(object({
       linked_service_name = string
@@ -88,6 +88,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_linked_service_sftps : (
+        (v.password_key_vault_id == null) == (v.password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both password_key_vault_id and password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_linked_service_sftps : (
+        (v.private_key_content_base64_key_vault_id == null) == (v.private_key_content_base64_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both private_key_content_base64_key_vault_id and private_key_content_base64_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_linked_service_sftps : (
+        (v.private_key_passphrase_key_vault_id == null) == (v.private_key_passphrase_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both private_key_passphrase_key_vault_id and private_key_passphrase_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_linked_service_sftps : (
         !can(regex("^[-.+?/<>*%&:\\\\]+$", v.name))
       )
     ])
@@ -96,10 +120,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_linked_service_sftps : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_factory_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_linked_service_sftps : (
         contains(["Basic", "MultiFactor", "SshPublicKey"], v.authentication_type)
       )
     ])
-    error_message = "must be one of: Basic, MultiFactor, SshPublicKey"
+    error_message = "must be one of: \"Basic\", \"MultiFactor\", \"SshPublicKey\""
   }
   validation {
     condition = alltrue([
@@ -205,6 +237,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

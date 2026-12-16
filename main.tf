@@ -22,16 +22,16 @@ resource "azurerm_data_factory_linked_service_sftp" "data_factory_linked_service
   name                       = each.value.name
   port                       = each.value.port
   username                   = each.value.username
-  private_key_passphrase     = each.value.private_key_passphrase != null ? each.value.private_key_passphrase : try(data.azurerm_key_vault_secret.private_key_passphrase[each.key].value, null)
-  private_key_content_base64 = each.value.private_key_content_base64 != null ? each.value.private_key_content_base64 : try(data.azurerm_key_vault_secret.private_key_content_base64[each.key].value, null)
-  password                   = each.value.password != null ? each.value.password : try(data.azurerm_key_vault_secret.password[each.key].value, null)
-  parameters                 = each.value.parameters
+  additional_properties      = each.value.additional_properties
+  annotations                = each.value.annotations
   description                = each.value.description
   host_key_fingerprint       = each.value.host_key_fingerprint
-  private_key_path           = each.value.private_key_path
-  annotations                = each.value.annotations
-  additional_properties      = each.value.additional_properties
   integration_runtime_name   = each.value.integration_runtime_name
+  parameters                 = each.value.parameters
+  password                   = each.value.password != null ? each.value.password : try(data.azurerm_key_vault_secret.password[each.key].value, null)
+  private_key_content_base64 = each.value.private_key_content_base64 != null ? each.value.private_key_content_base64 : try(data.azurerm_key_vault_secret.private_key_content_base64[each.key].value, null)
+  private_key_passphrase     = each.value.private_key_passphrase != null ? each.value.private_key_passphrase : try(data.azurerm_key_vault_secret.private_key_passphrase[each.key].value, null)
+  private_key_path           = each.value.private_key_path
   skip_host_key_validation   = each.value.skip_host_key_validation
 
   dynamic "key_vault_password" {
